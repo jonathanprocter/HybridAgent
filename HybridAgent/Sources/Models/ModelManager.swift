@@ -59,8 +59,6 @@ public class ModelManager: ObservableObject {
         isLoading = true
         status = "Preparing to load model..."
         
-        MLX.GPU.set(cacheLimit: 20 * 1024 * 1024)
-        
         let config = forceSmall ? qwen4BConfig : recommendedModel()
         status = "Loading \(config.id)..."
         
@@ -89,9 +87,6 @@ public class ModelManager: ObservableObject {
         modelContainer = nil
         isLoaded = false
         status = "Model unloaded"
-        
-        MLX.GPU.set(cacheLimit: 0)
-        MLX.GPU.set(cacheLimit: 20 * 1024 * 1024)
     }
     
     // MARK: - Generation
@@ -123,24 +118,28 @@ public class ModelManager: ObservableObject {
                 input: .init(messages: messages)
             )
             
-            var tokens: [Int] = []
-            let generateResult = try MLXLMCommon.generate(
+            let parameters = GenerateParameters(
+                maxTokens: maxTokens,
+                temperature: temperature,
+                topP: 0.9,
+                repetitionPenalty: 1.05
+            )
+            
+            // Use the async stream API
+            let stream = try MLXLMCommon.generate(
                 input: input,
-                parameters: GenerateParameters(
-                    temperature: temperature,
-                    topP: 0.9,
-                    repetitionPenalty: 1.05
-                ),
+                parameters: parameters,
                 context: context
-            ) { newTokens in
-                tokens.append(contentsOf: newTokens)
-                if tokens.count >= maxTokens {
-                    return .stop
+            )
+            
+            var fullOutput = ""
+            for await generation in stream {
+                if let chunk = generation.chunk {
+                    fullOutput += chunk
                 }
-                return .more
             }
             
-            return context.tokenizer.decode(tokens: tokens)
+            return fullOutput
         }
         
         return result
