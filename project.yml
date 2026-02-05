@@ -1,0 +1,49 @@
+name: HybridAgent
+options:
+  bundleIdPrefix: com.jonathanprocter
+  deploymentTarget:
+    iOS: "18.0"
+    macOS: "15.0"
+  developmentLanguage: en
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: false
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+packages:
+  mlx-swift-lm:
+    url: https://github.com/ml-explore/mlx-swift-lm
+    branch: main
+
+targets:
+  HybridAgent:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: HybridAgent/Sources
+        type: group
+    resources:
+      - path: HybridAgent/Resources
+        type: group
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jonathanprocter.hybridagent
+        CODE_SIGN_ENTITLEMENTS: HybridAgent/Resources/HybridAgent.entitlements
+        INFOPLIST_FILE: HybridAgent/Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: false
+        PRODUCT_NAME: "Hybrid Agent"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: N866QDJBQX
+    dependencies:
+      - package: mlx-swift-lm
+        product: MLXLLM
+      - package: mlx-swift-lm
+        product: MLXLMCommon
+    entitlements:
+      path: HybridAgent/Resources/HybridAgent.entitlements
